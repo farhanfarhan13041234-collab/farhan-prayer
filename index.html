@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102f28">
+<title>Farhan Prayers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f3;color:#18352c;font-family:Arial,sans-serif}
+header{background:#102f28;color:white;padding:28px 20px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:27px}
+header p{color:#d2e6d8;margin-bottom:0}
+main{padding:18px;max-width:600px;margin:auto}
+.card{background:white;padding:19px;margin:14px 0;border-radius:17px;box-shadow:0 3px 14px #18352c12}
+h2{font-size:19px;margin-top:0}
+button{border:0;border-radius:12px;padding:13px 17px;background:#176b4d;color:white;font-size:15px;cursor:pointer}
+button:active{opacity:.75}
+input{padding:12px;border:1px solid #ccd8d0;border-radius:10px;width:65%;font-size:16px}
+.arabic{font-size:25px;line-height:1.9;text-align:right;color:#176b4d}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:15px 0}
+.tabs button{padding:12px 3px;font-size:12px}
+.counter{text-align:center;font-size:55px;font-weight:bold;margin:15px}
+.small{color:#718178;font-size:13px}
+.hidden{display:none}
+a{color:#176b4d;font-weight:bold}
+footer{text-align:center;padding:25px;color:#718178;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌙 Farhan Prayers</h1>
+<p>Your daily Islamic companion</p>
+</header>
+<main>
+<div class="card">
+<h2>Assalamu Alaikum!</h2>
+<p>May Allah bless your day and guide you always.</p>
+<p id="today" class="small"></p>
+</div>
+
+<div class="tabs">
+<button onclick="show('prayer')">🕌 Prayer</button>
+<button onclick="show('tasbih')">📿 Tasbih</button>
+<button onclick="show('duas')">🤲 Duas</button>
+<button onclick="show('quran')">📖 Quran</button>
+</div>
+
+<section id="prayer" class="card">
+<h2>🕌 Prayer Times</h2>
+<p class="small">Enter your city to check its daily timetable.</p>
+<input id="city" value="Benghazi" placeholder="Your city">
+<button onclick="getTimes()">Check</button>
+<p id="status" class="small">Loading prayer times...</p>
+<div id="times"></div>
+<p class="small">Prayer times can vary by calculation method. Please verify with your local mosque.</p>
+</section>
+
+<section id="tasbih" class="card hidden">
+<h2>📿 Digital Tasbih</h2>
+<p class="arabic" style="text-align:center">سُبْحَانَ اللَّهِ</p>
+<div class="counter" id="count">0</div>
+<center>
+<button onclick="add()">Tap to count</button>
+<button onclick="reset()" style="background:#718178">Reset</button>
+</center>
+<p class="small" style="text-align:center">Your count is saved on this device.</p>
+</section>
+
+<section id="duas" class="card hidden">
+<h2>🤲 Daily Duas</h2>
+<h3>Before eating</h3>
+<p class="arabic">بِسْمِ اللَّهِ</p>
+<p>In the name of Allah.</p>
+<hr>
+<h3>After eating</h3>
+<p class="arabic">الْحَمْدُ لِلَّهِ</p>
+<p>All praise is due to Allah.</p>
+<hr>
+<h3>Seeking knowledge</h3>
+<p class="arabic">رَبِّ زِدْنِي عِلْمًا</p>
+<p>My Lord, increase me in knowledge.</p>
+</section>
+
+<section id="quran" class="card hidden">
+<h2>📖 Read the Holy Quran</h2>
+<p>Read and explore the Quran online.</p>
+<a href="https://quran.com/" target="_blank" rel="noopener">Open Quran.com →</a>
+</section>
+</main>
+<footer>Made with care · Farhan Prayers 🌙</footer>
+
+<script>
+document.getElementById("today").textContent =
+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+
+function show(id){
+["prayer","tasbih","duas","quran"].forEach(x=>
+document.getElementById(x).classList.toggle("hidden",x!==id));
+}
+let count=Number(localStorage.getItem("farhanCount")||0);
+document.getElementById("count").textContent=count;
+function add(){
+count++;
+localStorage.setItem("farhanCount",count);
+document.getElementById("count").textContent=count;
+}
+function reset(){
+count=0;
+localStorage.setItem("farhanCount",count);
+document.getElementById("count").textContent=count;
+}
+async function getTimes(){
+let city=document.getElementById("city").value.trim();
+if(!city)return;
+document.getElementById("status").textContent="Loading...";
+document.getElementById("times").innerHTML="";
+try{
+let url="https://api.aladhan.com/v1/timingsByCity?city="+encodeURIComponent(city)+"&country=Libya";
+let response=await fetch(url);
+let result=await response.json();
+if(result.code!==200)throw Error();
+let t=result.data.timings;
+let names=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
+document.getElementById("status").textContent="Daily timetable for "+city;
+document.getElementById("times").innerHTML=names.map(n=>
+"<p><b>"+n+"</b><span style='float:right'>"+t[n]+"</span></p>"
+).join("");
+}catch(e){
+document.getElementById("status").textContent="Could not load times. Check your internet and city name.";
+}
+}
+getTimes();
+</script>
+</body>
+</html>
